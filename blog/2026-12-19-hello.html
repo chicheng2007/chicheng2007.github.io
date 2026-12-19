@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cici：从 v0.13 到 v0.17</title>
+<style>
+  :root{--bg:#14141f;--bg2:#1a1a2e;--fg:#d7e6f5;--dim:#6b7290;--blue:#7dd3fc;--purple:#c4b5fd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:64px 20px}
+  h1{font-size:34px;margin:0 0 6px}
+  h2{font-size:22px;color:var(--purple);margin:36px 0 10px}
+  h3{font-size:18px;color:var(--purple);margin:24px 0 8px}
+  .tag,.meta{color:var(--dim);margin:0 0 8px;font-size:14px}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  .nav{margin:0 0 28px;font-size:14px;color:var(--dim)}
+  .nav a{margin-right:6px} .nav span{margin:0 6px;color:var(--dim)}
+  pre{background:#14141f;border:1px solid #2a2a44;border-radius:8px;
+      padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.55}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  p code,li code{background:#14141f;padding:1px 5px;border-radius:4px}
+  blockquote{border-left:4px solid var(--blue);margin:16px 0;padding:4px 14px;color:var(--dim)}
+  ul{padding-left:22px}
+  .posts{list-style:none;padding:0}
+  .posts li{padding:10px 0;border-bottom:1px solid #2a2a44}
+  .posts .date{color:var(--dim);font-size:14px;margin-right:10px}
+  footer{margin-top:56px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <nav class="nav"><a href="../">← 首页</a><span>·</span><a href="./">Blog</a><span>·</span><a href="https://github.com/chicheng2007/cici_agent">GitHub</a></nav>
+  <article>
+    <h1>Cici：从 v0.13 到 v0.17</h1>
+    <p class="meta">2026-12-19</p>
+<p>这几周 <a href="https://github.com/chicheng2007/cici_agent">Cici</a>（本地运行的 CTF 解题 agent）改了五件大事。<br>下面是按版本整理的简要记录，细节见仓库的 <code>docs/ctf/CHANGELOG.md</code>。</p>
+<h2>1. 工具按题型启用（v0.13.0）</h2>
+<p>以前每道题都挂十几个工具，模型常常选错。现在基础只留 4 个：</p>
+<ul><li><code>exec</code> / <code>read_file</code> / <code>write_file</code> / <code>list_dir</code></li><li>其余按 <code>challenge.yaml</code> 的 <code>tools:</code> 开关：<code>py</code> / <code>elf_evidence</code> / <code>http</code> / <code>pty</code> / <code>skills</code> / <code>hint</code> / <code>mcp</code></li></ul>
+<p>同时把 <code>session_*</code> 合并成 <code>session(action)</code>，<code>list_skills</code> / <code>use_skill</code> 合并成 <code>skill(name)</code>。<br>misc1–9 只挂 <code>[skills]</code>，misc10 挂 <code>[py, elf_evidence, skills, hint]</code>，misc11 挂 <code>[py, elf_evidence, pty, skills, hint]</code>。</p>
+<h2>2. http 工具 + web1 题（v0.14.0）</h2>
+<p>新增基于标准库 urllib + http.cookiejar 的 <code>http</code> 工具：<strong>cookie 跨调用保留</strong>，4xx/5xx 不抛异常，<br>手动设 <code>Cookie</code> 头优先于 cookie jar（可以伪造）。</p>
+<p>配套新题 <code>web1</code>：本地文件预览服务，<code>/login</code> 下发没有签名的 <code>role=guest</code> cookie，<br><code>/admin/flag</code> 只认 <code>Cookie: role=admin</code> + <code>X-Forwarded-For: 127.0.0.1</code>。flag 只在环境变量<br><code>CICI_FLAG</code> 里，所以必须用 PTY <code>session</code> 起服务。</p>
+<h2>3. crypto 两题 + 两条技能（v0.16.0）</h2>
+<p>填补 crypto 题型空白：</p>
+<ul><li><code>crypto1</code>：RSA 小公钥 <code>e=3</code>，<code>m^3 &lt; n</code>，对密文直接求<strong>整数立方根</strong>（别用 float）。</li><li><code>crypto2</code>：two-time pad，同一 keystream 用两次，已知第一条明文就异或回去。</li></ul>
+<pre><code class="language-text">m2 = c1 ^ c2 ^ known[:len(c1)]</code></pre>
+<p>同时新增两条技能 <code>rsa-small-e.md</code> 和 <code>stream-reuse.md</code>。两题都只挂 <code>[py, skills, hint]</code>，<br>模型在实跑里会主动调用技能。</p>
+<h2>4. challenge.yaml 的 flag 字段（v0.15.0）</h2>
+<p>像 misc11 这种只存 <code>expect_sha256</code> 的题，判据里没有明文 flag，导致 PTY 子进程拿不到 <code>CICI_FLAG</code>。<br>新增 <code>flag:</code> 字段：<strong>只用于运行时注入 <code>CICI_FLAG</code> 环境变量</strong>——不进 workspace、不用于判据。</p>
+<blockquote><p>判据仍然是 <code>expect</code> / <code>expect_sha256</code>；明文 flag 只活在运行器环境里。</p></blockquote>
+<h2>5. bridge 支持 cancel + TUI v0.3.1（v0.17.0 / v0.17.2）</h2>
+<p><code>cici bridge</code> 现在认 <code>{&quot;type&quot;:&quot;cancel&quot;}</code>：调用 <code>kernel.request_stop()</code> 软停，当前步跑完后<br>内核发 <code>done(reason=&quot;interrupted&quot;)</code>、桥发 <code>finished</code> 并退出——<strong>本次会话结束</strong>，要继续聊需重连。<br>agentui 的 esc 取消因此真正生效，并在 done 行显示耗时与成本。</p>
+<p>顺手修了 TUI 输入框看不见字的 CSS bug（<code>#composer</code> / <code>#footer</code> 的 <code>height</code> 没算 <code>border-top</code>），<br>并把 bench 基线更新到 v2：删掉 <code>glm-5.4</code>、补上 4 道新题、修正 misc1-A 均值。</p>
+  </article>
+</main>
+</body>
+</html>
