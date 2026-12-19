@@ -4,58 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chicheng2007</title>
-<style>
-  :root{--bg:#14141f;--bg2:#1a1a2e;--fg:#d7e6f5;--dim:#6b7290;--blue:#7dd3fc;--purple:#c4b5fd}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);
-       font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
-  main{max-width:760px;margin:0 auto;padding:64px 20px}
-  h1{font-size:34px;margin:0 0 6px}
-  .tag{color:var(--dim);margin:0 0 8px}
-  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
-  .nav{margin:0 0 28px;font-size:14px;color:var(--dim)}
-  .nav a{margin-right:6px} .nav span{margin:0 6px;color:var(--dim)}
-  .card{background:var(--bg2);border-left:4px solid var(--purple);border-radius:8px;
-        padding:16px 18px;margin:24px 0}
-  .card h2{margin:0 0 6px;font-size:20px;color:var(--purple)}
-  .card p{margin:.4em 0}
-  pre{background:#14141f;border:1px solid #2a2a44;border-radius:8px;
-      padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.55}
-  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  p code{background:#14141f;padding:1px 5px;border-radius:4px}
-  footer{margin-top:56px;color:var(--dim);font-size:14px}
-</style>
+<meta name="description" content="chicheng2007 — building Cici, a local-first CTF solving agent.">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main>
-  <nav class="nav">
-    <a href="https://github.com/chicheng2007">GitHub</a><span>·</span><a href="./cici_agent/">Cici 项目页</a><span>·</span><a href="./blog/">Blog</a>
-  </nav>
+<div class="wrap">
+  <header class="top">
+    <span class="who">chicheng2007</span>
+    <nav><a href="https://github.com/chicheng2007">GitHub</a><a href="./cici_agent/">Cici</a><a href="./blog/">Blog</a></nav>
+  </header>
 
-  <h1>chicheng2007</h1>
-  <p class="tag">building <strong>Cici</strong> — a local-first CTF solving agent.</p>
+  <section class="hero">
+    <div class="avatar" aria-hidden="true">cc</div>
+    <h1>chicheng2007</h1>
+    <p class="sub">building <strong>Cici</strong> — a local-first CTF solving agent.</p>
+  </section>
 
-  <div class="card">
-    <h2><a href="./cici_agent/">Cici</a></h2>
-    <p>本地运行的 CTF 解题 agent：Python 内核 v1.7.1 · CTF 版 CLI v0.17.2（14 道题）·
-       Textual TUI v0.3.1 · 取证工程包。</p>
-    <p><a href="https://github.com/chicheng2007/cici_agent">github.com/chicheng2007/cici_agent</a></p>
-  </div>
+  <section>
+    <div class="label">Projects</div>
+    <a class="row" href="./cici_agent/">
+      <div class="row-main">
+        <div class="row-title">Cici <span class="v">v0.17.2</span></div>
+        <div class="row-desc">本地运行的 CTF 解题 agent —— Python 内核 · CLI（14 道题）· Textual TUI · 取证工程包</div>
+      </div>
+      <span class="row-arrow">→</span>
+    </a>
+    <a class="row" href="https://github.com/chicheng2007/cici_agent">
+      <div class="row-main">
+        <div class="row-title">cici_agent <span class="v">GitHub</span></div>
+        <div class="row-desc">源码：core v1.7.1 · ctf v0.17.2 · cici_agentui v0.3.1</div>
+      </div>
+      <span class="row-arrow">→</span>
+    </a>
+  </section>
 
-  <div class="card">
-    <h2>Get started</h2>
-    <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
+  <section>
+    <div class="label">Quick start</div>
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
+      <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
 cd cici_agent
-bash scripts/setup.sh --test        # Linux / WSL；Windows: powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test
+bash scripts/setup.sh --test          <span class="c"># Linux / WSL</span>
 cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
-    <p>需要 Python ≥ 3.10；在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>。</p>
-  </div>
+    </div>
+    <p class="fine">需要 Python ≥ 3.10；在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>。Windows 用 <code>powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test</code>，再 <code>scripts\start-tui.ps1</code> 起 TUI。</p>
+  </section>
 
-  <footer>
-    <a href="https://github.com/chicheng2007">GitHub</a> ·
-    <a href="./cici_agent/">Cici</a> ·
-    <a href="./blog/">Blog</a>
+  <footer class="foot">
+    <span>© 2026 chicheng2007</span>
+    <span><a href="https://github.com/chicheng2007">GitHub</a> · <a href="./blog/">Blog</a></span>
   </footer>
-</main>
+</div>
 </body>
 </html>

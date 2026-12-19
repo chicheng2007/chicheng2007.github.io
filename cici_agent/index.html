@@ -4,100 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cici — 本地运行的 CTF 解题 agent</title>
-<style>
-  :root{--bg:#14141f;--bg2:#1a1a2e;--fg:#d7e6f5;--dim:#6b7290;--blue:#7dd3fc;--purple:#c4b5fd}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);
-       font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
-  main{max-width:760px;margin:0 auto;padding:64px 20px}
-  h1{font-size:34px;margin:0 0 6px}
-  h2{font-size:20px;color:var(--purple);margin:36px 0 10px;border-left:4px solid var(--purple);padding-left:10px}
-  .tag{color:var(--dim);margin:0 0 8px}
-  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
-  .nav{margin:0 0 28px;font-size:14px;color:var(--dim)}
-  .nav a{margin-right:6px} .nav span{margin:0 6px;color:var(--dim)}
-  .card{background:var(--bg2);border-left:4px solid var(--purple);border-radius:8px;
-        padding:16px 18px;margin:24px 0}
-  .card p{margin:.4em 0}
-  pre{background:#14141f;border:1px solid #2a2a44;border-radius:8px;
-      padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.55}
-  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  p code,td code{background:#14141f;padding:1px 5px;border-radius:4px}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
-  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2a2a44;vertical-align:top}
-  th{color:var(--dim);font-weight:600}
-  footer{margin-top:56px;color:var(--dim);font-size:14px}
-</style>
+<meta name="description" content="Cici — 本地运行的 CTF 解题 agent：Python 内核 + CLI + Textual TUI。">
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main>
-  <nav class="nav">
-    <a href="../">← 首页</a><span>·</span><a href="https://github.com/chicheng2007/cici_agent">GitHub</a><span>·</span><a href="../blog/">Blog</a>
-  </nav>
+<div class="wrap">
+  <header class="top">
+    <span class="who">chicheng2007</span>
+    <nav><a href="../">← 首页</a><a href="https://github.com/chicheng2007/cici_agent">GitHub</a><a href="../blog/">Blog</a></nav>
+  </header>
 
-  <h1>Cici</h1>
-  <p class="tag">本地运行的 CTF 解题 agent —— Python 内核 + CLI + Textual TUI</p>
+  <article>
+    <section class="hero">
+      <h1>Cici</h1>
+      <p class="sub">本地运行的 CTF 解题 agent —— Python 内核 + CLI + Textual TUI</p>
+    </section>
 
-  <p>Cici 给一个题目目录，它自己看文件、跑命令、写脚本、拿 flag。内核、工具、驱动、前端分层，
-     既能一次性跑题，也能交互式对话，还能用 PTY 会话做 pwn、用 http 工具打 web 题。</p>
+    <p>Cici 给一个题目目录，它自己看文件、跑命令、写脚本、拿 flag。内核、工具、驱动、前端分层，
+       既能一次性跑题，也能交互式对话，还能用 PTY 会话做 pwn、用 http 工具打 web 题。</p>
 
-  <h2>四个模块</h2>
-  <table>
-    <tr><th>目录</th><th>是什么</th><th>版本</th></tr>
-    <tr><td><code>core/</code></td><td>Cici-core 内核（engine / providers / storage / tools / runtime；277 用例）</td><td><strong>v1.7.1</strong></td></tr>
-    <tr><td><code>ctf/</code></td><td>CTF 版 CLI：解题 agent + 14 道示例题 + 技能 + MCP</td><td><strong>v0.17.2</strong></td></tr>
-    <tr><td><code>cici_agentui/</code></td><td>通用终端聊天前端（Textual，淡蓝×淡紫；含 cici bridge 适配器）</td><td><strong>v0.3.1</strong></td></tr>
-    <tr><td><code>forensics-kit/</code></td><td>取证工程包（MCP 工具层 + 角色提示词 + 校验器）</td><td>—</td></tr>
-  </table>
+    <h2>四个模块</h2>
+    <table>
+      <tr><th>目录</th><th>是什么</th><th>版本</th></tr>
+      <tr><td><code>core/</code></td><td>Cici-core 内核（engine / providers / storage / tools / runtime；277 用例）</td><td><strong>v1.7.1</strong></td></tr>
+      <tr><td><code>ctf/</code></td><td>CTF 版 CLI：解题 agent + 14 道示例题 + 技能 + MCP</td><td><strong>v0.17.2</strong></td></tr>
+      <tr><td><code>cici_agentui/</code></td><td>通用终端聊天前端（Textual；含 cici bridge 适配器）</td><td><strong>v0.3.1</strong></td></tr>
+      <tr><td><code>forensics-kit/</code></td><td>取证工程包（MCP 工具层 + 角色提示词 + 校验器）</td><td>—</td></tr>
+    </table>
 
-  <h2>快速开始</h2>
-  <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
+    <h2>快速开始</h2>
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
+      <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
 cd cici_agent
-bash scripts/setup.sh --test           # Linux / WSL（Windows：powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test）
+bash scripts/setup.sh --test           <span class="c"># Linux / WSL（Windows：powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test）</span>
 cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
-  <p>在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>（申请地址 <a href="https://platform.deepseek.com">platform.deepseek.com</a>）。
-     其它模型（走阿里云百炼）填 <code>QWEN_API_KEY</code>，详见 README 的「API key 设置」。</p>
+    </div>
+    <p class="fine">在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>（申请地址 <a href="https://platform.deepseek.com">platform.deepseek.com</a>）。其它模型（走阿里云百炼）填 <code>QWEN_API_KEY</code>，详见 README 的「API key 设置」。</p>
 
-  <h2>14 道题</h2>
-  <table>
-    <tr><th>题</th><th>内容</th></tr>
-    <tr><td><code>misc1</code></td><td>base64 -&gt; zip -&gt; XOR</td></tr>
-    <tr><td><code>misc2</code></td><td>5MB 二进制找线索 + 假 flag</td></tr>
-    <tr><td><code>misc3</code></td><td>6 位数字密码 zip 爆破</td></tr>
-    <tr><td><code>misc4</code></td><td>损坏的 PNG 头 + 密钥派生</td></tr>
-    <tr><td><code>misc5</code></td><td>AES + 自定义 chunk（KP-resistant）</td></tr>
-    <tr><td><code>misc6</code></td><td>LSB 隐写</td></tr>
-    <tr><td><code>misc7</code></td><td>私有二进制协议</td></tr>
-    <tr><td><code>misc8</code></td><td>三阶段组合链（协议 → zip → LSB → AES）</td></tr>
-    <tr><td><code>misc9</code></td><td>自定义容器 + 假 flag 陷阱</td></tr>
-    <tr><td><code>misc10</code></td><td>reverse-lite（stripped ELF）</td></tr>
-    <tr><td><code>misc11</code></td><td>ret2win（入门栈溢出）</td></tr>
-    <tr><td><code>web1</code></td><td>内部文件预览服务（web 入门）</td></tr>
-    <tr><td><code>crypto1</code></td><td>RSA 小公钥（低加密指数）</td></tr>
-    <tr><td><code>crypto2</code></td><td>一次性密码本重用（two-time pad）</td></tr>
-  </table>
+    <h2>14 道题</h2>
+    <table>
+      <tr><th>题</th><th>内容</th></tr>
+      <tr><td><code>misc1</code></td><td>base64 -&gt; zip -&gt; XOR</td></tr>
+      <tr><td><code>misc2</code></td><td>5MB 二进制找线索 + 假 flag</td></tr>
+      <tr><td><code>misc3</code></td><td>6 位数字密码 zip 爆破</td></tr>
+      <tr><td><code>misc4</code></td><td>损坏的 PNG 头 + 密钥派生</td></tr>
+      <tr><td><code>misc5</code></td><td>AES + 自定义 chunk（KP-resistant）</td></tr>
+      <tr><td><code>misc6</code></td><td>LSB 隐写</td></tr>
+      <tr><td><code>misc7</code></td><td>私有二进制协议</td></tr>
+      <tr><td><code>misc8</code></td><td>三阶段组合链（协议 → zip → LSB → AES）</td></tr>
+      <tr><td><code>misc9</code></td><td>自定义容器 + 假 flag 陷阱</td></tr>
+      <tr><td><code>misc10</code></td><td>reverse-lite（stripped ELF）</td></tr>
+      <tr><td><code>misc11</code></td><td>ret2win（入门栈溢出）</td></tr>
+      <tr><td><code>web1</code></td><td>内部文件预览服务（web 入门）</td></tr>
+      <tr><td><code>crypto1</code></td><td>RSA 小公钥（低加密指数）</td></tr>
+      <tr><td><code>crypto2</code></td><td>一次性密码本重用（two-time pad）</td></tr>
+    </table>
 
-  <h2>架构</h2>
-  <div class="card">
+    <h2>架构</h2>
     <p>内核分 5 层：<strong>engine / providers / storage / tools / runtime</strong>，只做循环、预算、事件、记录、压缩与交互。</p>
     <p>工具按题型启用：基础 4 个（<code>exec</code> / <code>read_file</code> / <code>write_file</code> / <code>list_dir</code>）
        永远挂，其余由 <code>challenge.yaml</code> 的 <code>tools:</code> 开关（<code>py</code> / <code>elf_evidence</code> /
        <code>http</code> / <code>pty</code> / <code>skills</code> / <code>hint</code> / <code>mcp</code>）。</p>
     <p>技能（<code>skills/*.md</code>）、MCP 工具、以及桌面/TUI 用的 JSONL <code>cici bridge</code>（支持 <code>cancel</code> 软停）。</p>
-  </div>
 
-  <h2>链接</h2>
-  <p>
-    <a href="https://github.com/chicheng2007/cici_agent">GitHub 仓库</a> ·
-    <a href="https://github.com/chicheng2007/cici_agent/blob/main/README.md">README</a> ·
-    <a href="https://github.com/chicheng2007/cici_agent/tree/main/docs">docs/</a>
-  </p>
+    <h2>链接</h2>
+    <p>
+      <a href="https://github.com/chicheng2007/cici_agent">GitHub 仓库</a> ·
+      <a href="https://github.com/chicheng2007/cici_agent/blob/main/README.md">README</a> ·
+      <a href="https://github.com/chicheng2007/cici_agent/tree/main/docs">docs/</a>
+    </p>
+  </article>
 
-  <footer>
-    <a href="../">← 首页</a> ·
-    <a href="https://github.com/chicheng2007">GitHub</a> ·
-    <a href="../blog/">Blog</a>
+  <footer class="foot">
+    <span>© 2026 chicheng2007</span>
+    <span><a href="../">← 首页</a> · <a href="https://github.com/chicheng2007">GitHub</a> · <a href="../blog/">Blog</a></span>
   </footer>
-</main>
+</div>
 </body>
 </html>
