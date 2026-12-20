@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cici — 本地运行的 CTF 解题 agent</title>
-<meta name="description" content="Cici — 本地运行的 CTF 解题 agent：Python 内核 + CLI + Textual TUI。">
+<meta name="description" content="Cici — 本地运行的 CTF 解题 agent：Python 内核 + CLI + Textual TUI + 多 solver。">
+<meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/cici-icon.svg">
+<link rel="apple-touch-icon" href="/assets/cici-icon-transparent-256.png">
+<meta property="og:title" content="Cici — 本地运行的 CTF 解题 agent">
+<meta property="og:description" content="Python 内核 + CLI + Textual TUI + 多 solver：14 道题、技能热载、对齐 Pi 的上下文工程。">
+<meta property="og:image" content="https://chicheng2007.github.io/assets/og.png">
+<meta property="og:url" content="https://chicheng2007.github.io/cici_agent/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -16,31 +27,45 @@
 
   <article>
     <section class="hero">
+      <img class="avatar-img" src="/assets/cici-icon-transparent-128.png" width="72" height="72" alt="Cici">
       <h1>Cici</h1>
-      <p class="sub">本地运行的 CTF 解题 agent —— Python 内核 + CLI + Textual TUI</p>
+      <p class="sub">本地运行的 CTF 解题 agent —— Python 内核 + CLI + Textual TUI + 多 solver</p>
     </section>
 
     <p>Cici 给一个题目目录，它自己看文件、跑命令、写脚本、拿 flag。内核、工具、驱动、前端分层，
-       既能一次性跑题，也能交互式对话，还能用 PTY 会话做 pwn、用 http 工具打 web 题。</p>
+       既能一次性跑题，也能交互式对话（Textual TUI），还能用 PTY 会话做 pwn、用 http 工具打 web 题；
+       支持多 solver 并行下注与技能热载。</p>
 
-    <h2>四个模块</h2>
+    <h2>模块与版本</h2>
     <table>
       <tr><th>目录</th><th>是什么</th><th>版本</th></tr>
       <tr><td><code>core/</code></td><td>Cici-core 内核（engine / providers / storage / tools / runtime；277 用例）</td><td><strong>v1.7.1</strong></td></tr>
-      <tr><td><code>ctf/</code></td><td>CTF 版 CLI：解题 agent + 14 道示例题 + 技能 + MCP</td><td><strong>v0.17.2</strong></td></tr>
-      <tr><td><code>cici_agentui/</code></td><td>通用终端聊天前端（Textual；含 cici bridge 适配器）</td><td><strong>v0.3.1</strong></td></tr>
+      <tr><td><code>core/Cici-core-pi/</code></td><td>Pi 全量版内核（thinking 回传 / <code>bash</code>·<code>read</code>·<code>write</code>·<code>edit</code> / 50KB·2000 行输出；277 用例）</td><td><strong>v2.0.0</strong></td></tr>
+      <tr><td><code>ctf/</code></td><td>CTF 版 Cici：解题 agent + 14 道题 + 技能（内置 9 条 + 用户热载）+ MCP；<code>--multi N</code>、<code>update_tools</code> / <code>save_skill</code></td><td><strong>v0.41.0</strong></td></tr>
+      <tr><td><code>cici_agentui/</code></td><td>通用终端聊天前端（Textual；协议 v1 + cici bridge；<code>/resume</code> <code>/settings</code> <code>/multi</code> <code>/login</code> <code>/update</code>）</td><td><strong>v0.14.0</strong></td></tr>
       <tr><td><code>forensics-kit/</code></td><td>取证工程包（MCP 工具层 + 角色提示词 + 校验器）</td><td>—</td></tr>
     </table>
 
     <h2>快速开始</h2>
     <div class="term">
-      <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
-      <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
-cd cici_agent
-bash scripts/setup.sh --test           <span class="c"># Linux / WSL（Windows：powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test）</span>
-cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
+      <div class="term-bar"><i></i><i></i><i></i><span>bash / powershell</span></div>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/chicheng2007/cici_agent/main/scripts/install.sh | bash   <span class="c"># Linux / WSL</span>
+powershell -c "irm https://raw.githubusercontent.com/chicheng2007/cici_agent/main/scripts/install.ps1 | iex"   <span class="c"># Windows</span>
+scripts\start-tui.ps1   <span class="c"># 起 TUI（Windows）</span></code></pre>
     </div>
-    <p class="fine">在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>（申请地址 <a href="https://platform.deepseek.com">platform.deepseek.com</a>）。其它模型（走阿里云百炼）填 <code>QWEN_API_KEY</code>，详见 README 的「API key 设置」。</p>
+    <p class="fine">需要 <strong>git + Python ≥ 3.10</strong>。在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>（申请地址 <a href="https://platform.deepseek.com">platform.deepseek.com</a>）。其它模型（走阿里云百炼）填 <code>QWEN_API_KEY</code>，详见 README 的「API key 设置」。</p>
+
+    <h2>TUI 速览</h2>
+    <table>
+      <tr><th>命令</th><th>作用</th></tr>
+      <tr><td><code>/resume [tag]</code></td><td>续跑已有 run；无参弹会话选择菜单（<code>ctf/runs/</code>）</td></tr>
+      <tr><td><code>/multi &lt;N|off&gt;</code></td><td>多 solver 并行下注（默认关；先出 flag 即软停其余）</td></tr>
+      <tr><td><code>/settings</code></td><td>开关 <code>self_tools</code>（agent 可调 <code>update_tools</code> / <code>save_skill</code> 自改工具与技能）；设置与工具集存 <code>~/.cici_tui_settings.json</code></td></tr>
+      <tr><td><code>/update</code></td><td><code>git pull --ff-only</code> 更新仓库，重启 TUI 生效</td></tr>
+      <tr><td><code>/login</code></td><td>平台菜单配 API key，写入 <code>ctf/.env</code></td></tr>
+      <tr><td><code>/step &lt;N|off&gt;</code></td><td>当前会话步数上限（<code>off</code> 不限）</td></tr>
+    </table>
+    <p class="fine">启动时后台检查更新：落后 → <code>⬆</code> 提示 + 顶栏 <code>⬆</code> 标记；检查失败 → 一行 <code>⚠</code> 提示；非 git 用远端版本号兜底；<code>AGENTUI_NO_UPDATE_CHECK=1</code> 可关闭。</p>
 
     <h2>14 道题</h2>
     <table>
@@ -63,10 +88,18 @@ cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
 
     <h2>架构</h2>
     <p>内核分 5 层：<strong>engine / providers / storage / tools / runtime</strong>，只做循环、预算、事件、记录、压缩与交互。</p>
-    <p>工具按题型启用：基础 4 个（<code>exec</code> / <code>read_file</code> / <code>write_file</code> / <code>list_dir</code>）
-       永远挂，其余由 <code>challenge.yaml</code> 的 <code>tools:</code> 开关（<code>py</code> / <code>elf_evidence</code> /
-       <code>http</code> / <code>pty</code> / <code>skills</code> / <code>hint</code> / <code>mcp</code>）。</p>
-    <p>技能（<code>skills/*.md</code>）、MCP 工具、以及桌面/TUI 用的 JSONL <code>cici bridge</code>（支持 <code>cancel</code> 软停）。</p>
+    <p>工具按题型启用：基础只有 <code>exec</code>；可选 <code>files</code>（<code>read_file</code> / <code>write_file</code> / <code>list_dir</code>）/
+       <code>py</code> / <code>elf_evidence</code> / <code>disasm</code> / <code>http</code> / <code>pty</code>（<code>session</code>）/
+       <code>skills</code> / <code>hint</code> / <code>mcp</code>，由 <code>challenge.yaml</code> 的 <code>tools:</code> 开关；
+       bridge/TUI 可用 <code>--tools</code> 指定（<code>/settings</code> 打开 <code>self_tools</code> 后 agent 可调 <code>update_tools</code> / <code>save_skill</code>）。</p>
+    <p>技能分两层：内置 <code>ctf/skills/</code> 9 条 + 用户/agent 自写 <code>~/.cici/skills/</code>（同名优先、热载）；
+       MCP 工具；以及桌面/TUI 用的 JSONL <code>cici bridge</code>（支持 <code>resume</code> / <code>cancel</code> / <code>budget</code> / <code>multi</code> / <code>setting</code> / <code>tools</code>）。</p>
+
+    <h2>对齐 Pi 的实测</h2>
+    <p>交付包 <code>rev_vvvmmm</code>：38 步 / ¥0.334 / reasoning 19.4k / 缓存 96.4%（对比 Pi 39 步 / ¥0.479）。单次样本，方差大，见 <a href="https://github.com/chicheng2007/cici_agent/issues/1">issue #1</a>。</p>
+
+    <h2>测试</h2>
+    <p>ctf：475 unittest + 373 pytest；agentui：78；core：277；core-pi：277。</p>
 
     <h2>链接</h2>
     <p>
@@ -77,7 +110,7 @@ cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
   </article>
 
   <footer class="foot">
-    <span>© 2026 chicheng2007</span>
+    <span>© 2026 chicheng2007 · 更新于 2026-12-20</span>
     <span><a href="../">← 首页</a> · <a href="https://github.com/chicheng2007">GitHub</a> · <a href="../blog/">Blog</a></span>
   </footer>
 </div>

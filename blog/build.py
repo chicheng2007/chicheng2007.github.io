@@ -17,13 +17,42 @@ BLOG_DIR = Path(__file__).resolve().parent
 POST_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-.+\.md$")
 
 
-def page(title: str, body: str) -> str:
+def _excerpt(md: str, limit: int = 120) -> str:
+    """取正文第一段纯文本做 og/description。"""
+    for line in md.splitlines():
+        s = line.strip()
+        if not s or s.startswith(("#", "```", ">", "- ")):
+            continue
+        s = re.sub(r"`([^`]+)`", r"\1", s)
+        s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+        s = s.replace("**", "")
+        return s[:limit]
+    return "Cici 与工程笔记"
+
+
+def page(title: str, body: str, description: str = "", canonical: str = "") -> str:
+    desc = description or title
+    t = html.escape(title, quote=True)
+    d = html.escape(desc, quote=True)
+    url = html.escape(canonical, quote=True)
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)}</title>
+<title>{t}</title>
+<meta name="description" content="{d}">
+<meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/cici-icon.svg">
+<link rel="apple-touch-icon" href="/assets/cici-icon-transparent-256.png">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:image" content="https://chicheng2007.github.io/assets/og.png">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -34,7 +63,7 @@ def page(title: str, body: str) -> str:
   </header>
 {body}
   <footer class="foot">
-    <span>© 2026 chicheng2007</span>
+    <span>© 2026 chicheng2007 · 更新于 2026-12-20</span>
     <span><a href="../">← 首页</a> · <a href="https://github.com/chicheng2007">GitHub</a></span>
   </footer>
 </div>
@@ -142,7 +171,9 @@ def main() -> int:
                 f'      <p class="sub">{html.escape(date)}</p>\n'
                 f'    </section>\n{render(body_md)}\n  </article>')
         out = md_path.with_suffix(".html")
-        out.write_text(page(title, body), encoding="utf-8")
+        desc = f"{title} — {_excerpt(body_md)}" if _excerpt(body_md) else title
+        canonical = f"https://chicheng2007.github.io/blog/{out.name}"
+        out.write_text(page(title, body, desc, canonical), encoding="utf-8")
         posts.append((md_path.stem, date, title))
         print(f"wrote {out.relative_to(BLOG_DIR.parent)}")
     rows = "\n".join(
@@ -160,7 +191,10 @@ def main() -> int:
             '  <section>\n    <div class="label">Posts</div>\n'
             f'{rows}\n  </section>')
     index = BLOG_DIR / "index.html"
-    index.write_text(page("Blog — chicheng2007", body), encoding="utf-8")
+    index.write_text(
+        page("Blog — chicheng2007", body, "Cici 与工程笔记",
+             "https://chicheng2007.github.io/blog/"),
+        encoding="utf-8")
     print(f"wrote {index.relative_to(BLOG_DIR.parent)}")
     return 0
 

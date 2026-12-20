@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chicheng2007</title>
-<meta name="description" content="chicheng2007 — building Cici, a local-first CTF solving agent.">
+<meta name="description" content="chicheng2007 — building Cici，本地运行的 CTF 解题 agent（Python 内核 · CLI · Textual TUI · 多 solver）。">
+<meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/cici-icon.svg">
+<link rel="apple-touch-icon" href="/assets/cici-icon-transparent-256.png">
+<meta property="og:title" content="chicheng2007 — Cici">
+<meta property="og:description" content="building Cici — 本地运行的 CTF 解题 agent（Python 内核 · CLI · Textual TUI · 多 solver）">
+<meta property="og:image" content="https://chicheng2007.github.io/assets/og.png">
+<meta property="og:url" content="https://chicheng2007.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -15,24 +26,54 @@
   </header>
 
   <section class="hero">
-    <div class="avatar" aria-hidden="true">cc</div>
+    <img class="avatar-img" src="/assets/cici-icon-transparent-128.png" width="72" height="72" alt="Cici">
     <h1>chicheng2007</h1>
-    <p class="sub">building <strong>Cici</strong> — a local-first CTF solving agent.</p>
+    <p class="sub">building <strong>Cici</strong> — 本地运行的 CTF 解题 agent（Python 内核 · CLI · Textual TUI · 多 solver）。</p>
+  </section>
+
+  <section>
+    <div class="label">Highlights</div>
+    <div class="cards">
+      <div class="card">
+        <h3>多 solver 并行</h3>
+        <p><code>--multi N</code> / TUI <code>/multi</code> —— 互补方向下注，先出 flag 即软停其余。</p>
+      </div>
+      <div class="card">
+        <h3>TUI</h3>
+        <p><code>/resume</code>（会话菜单）、<code>/settings</code>（agent 自改工具+技能）、<code>/update</code>、<code>/login</code>、Windows Terminal 自动切换。</p>
+      </div>
+      <div class="card">
+        <h3>对齐 Pi 的上下文工程</h3>
+        <p>thinking 回传、稳前缀（缓存 ~96%）、50KB 输出、重复失败硬拦截 + 阶段复核 + 压缩状态注入。</p>
+      </div>
+      <div class="card">
+        <h3>技能</h3>
+        <p>内置 9 条 + agent 自写 <code>~/.cici/skills/</code>（热载）。</p>
+      </div>
+      <div class="card">
+        <h3>14 道题 + bench 基线 v3</h3>
+        <p>11 misc + web1 + 2 crypto，覆盖 misc / web / crypto / reverse / pwn；基线 v3。</p>
+      </div>
+      <div class="card">
+        <h3>取证工程包</h3>
+        <p><code>forensics-kit</code>：MCP 工具层（6 profile / 31 工具）+ 四角色提示词 + 校验器。</p>
+      </div>
+    </div>
   </section>
 
   <section>
     <div class="label">Projects</div>
     <a class="row" href="./cici_agent/">
       <div class="row-main">
-        <div class="row-title">Cici <span class="v">v0.17.2</span></div>
-        <div class="row-desc">本地运行的 CTF 解题 agent —— Python 内核 · CLI（14 道题）· Textual TUI · 取证工程包</div>
+        <div class="row-title">Cici <span class="v">v0.41.0</span></div>
+        <div class="row-desc">本地运行的 CTF 解题 agent —— Python 内核 · CLI（14 道题）· Textual TUI（v0.14.0）· 多 solver · 取证工程包</div>
       </div>
       <span class="row-arrow">→</span>
     </a>
     <a class="row" href="https://github.com/chicheng2007/cici_agent">
       <div class="row-main">
         <div class="row-title">cici_agent <span class="v">GitHub</span></div>
-        <div class="row-desc">源码：core v1.7.1 · ctf v0.17.2 · cici_agentui v0.3.1</div>
+        <div class="row-desc">源码：core v1.7.1 · core-pi v2.0.0 · ctf v0.41.0 · cici_agentui v0.14.0</div>
       </div>
       <span class="row-arrow">→</span>
     </a>
@@ -41,17 +82,16 @@
   <section>
     <div class="label">Quick start</div>
     <div class="term">
-      <div class="term-bar"><i></i><i></i><i></i><span>bash</span></div>
-      <pre><code>git clone https://github.com/chicheng2007/cici_agent.git
-cd cici_agent
-bash scripts/setup.sh --test          <span class="c"># Linux / WSL</span>
-cd ctf &amp;&amp; python3 -m cici run challenges/misc1 --hint A</code></pre>
+      <div class="term-bar"><i></i><i></i><i></i><span>bash / powershell</span></div>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/chicheng2007/cici_agent/main/scripts/install.sh | bash   <span class="c"># Linux / WSL</span>
+powershell -c "irm https://raw.githubusercontent.com/chicheng2007/cici_agent/main/scripts/install.ps1 | iex"   <span class="c"># Windows</span>
+scripts\start-tui.ps1   <span class="c"># 起 TUI（Windows；自动切 Windows Terminal）</span></code></pre>
     </div>
-    <p class="fine">需要 Python ≥ 3.10；在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>。Windows 用 <code>powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Test</code>，再 <code>scripts\start-tui.ps1</code> 起 TUI。</p>
+    <p class="fine">需要 <strong>git + Python ≥ 3.10</strong>；安装后在 <code>ctf/.env</code> 填 <code>DEEPSEEK_API_KEY</code>。Windows 也可直接点桌面 <code>Cici TUI</code> 快捷方式。</p>
   </section>
 
   <footer class="foot">
-    <span>© 2026 chicheng2007</span>
+    <span>© 2026 chicheng2007 · 更新于 2026-12-20</span>
     <span><a href="https://github.com/chicheng2007">GitHub</a> · <a href="./blog/">Blog</a></span>
   </footer>
 </div>

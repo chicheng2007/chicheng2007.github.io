@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这半个月：v0.27 → v0.41，对齐 Pi、纪律、多 solver 与 TUI 升级链</title>
+<meta name="description" content="这半个月：v0.27 → v0.41，对齐 Pi、纪律、多 solver 与 TUI 升级链 — Cici 从 v0.27 走到 v0.41（agentui 同步到 v0.14.0）。这半个月的主线可以概括成四件事：对齐 Pi 的上下文工程、给 agent 上纪律、多 solver 并行、以及 TUI 从能用到好用。">
+<meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f8fb" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/cici-icon.svg">
+<link rel="apple-touch-icon" href="/assets/cici-icon-transparent-256.png">
+<meta property="og:title" content="这半个月：v0.27 → v0.41，对齐 Pi、纪律、多 solver 与 TUI 升级链">
+<meta property="og:description" content="这半个月：v0.27 → v0.41，对齐 Pi、纪律、多 solver 与 TUI 升级链 — Cici 从 v0.27 走到 v0.41（agentui 同步到 v0.14.0）。这半个月的主线可以概括成四件事：对齐 Pi 的上下文工程、给 agent 上纪律、多 solver 并行、以及 TUI 从能用到好用。">
+<meta property="og:image" content="https://chicheng2007.github.io/assets/og.png">
+<meta property="og:url" content="https://chicheng2007.github.io/blog/2026-12-20-v0.41.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="who">chicheng2007</span>
+    <nav><a href="../">← 首页</a><a href="./">Blog</a><a href="https://github.com/chicheng2007/cici_agent">GitHub</a></nav>
+  </header>
+  <article>
+    <section class="hero">
+      <h1>这半个月：v0.27 → v0.41，对齐 Pi、纪律、多 solver 与 TUI 升级链</h1>
+      <p class="sub">2026-12-20</p>
+    </section>
+<p><a href="https://github.com/chicheng2007/cici_agent">Cici</a> 从 v0.27 走到 v0.41（agentui 同步到 v0.14.0）。这半个月的主线可以概括成四件事：<strong>对齐 Pi 的上下文工程、给 agent 上纪律、多 solver 并行、以及 TUI 从能用到好用</strong>。</p>
+<p>下面按主题捋一遍；每个版本的完整条目在仓库的 <code>docs/ctf/CHANGELOG.md</code>。</p>
+<h2>对齐 Pi：把上下文工程补齐</h2>
+<p>v0.27 是一次大对齐：推理链回传 + 显式 thinking/effort、SSE 流式、上下文压缩、工具并行、length 保护，以及分段、零策略的系统提示。随后 v0.33 把工具输出上限放到 50KB（尾部 10KB + grep 提示），并同步 2000 行截断，并默认开启 thinking 回传（<code>CICI_REPLAY_REASONING=0</code> 可关），对齐 Pi 交付包。</p>
+<p>v0.34 更新了 bench 基线 v3：36 组（<code>--hint</code> 档位过滤 + <code>--save</code> 只合并本次组合），把 DeepSeek Flash A 档的回归结果如实记录，包括 misc8 的退化。</p>
+<p>交付包 <code>rev_vvvmmm</code> 的单次实测：<strong>38 步 / ¥0.334 / reasoning 19.4k / 缓存命中 96.4%</strong>（对比 Pi 39 步 / ¥0.479）。单次样本，方差很大，只当参考，讨论见 <a href="https://github.com/chicheng2007/cici_agent/issues/1">issue #1</a>。</p>
+<h2>纪律：失败、卡住与预算都要有收尾</h2>
+<p>这一段加了三条刹车（v0.32）：</p>
+<ul><li><strong>L1</strong>：相同工具参数连续失败 3 次硬拦截（<code>repeat_block_after=3</code>，<code>tool_blocked</code>）；</li><li><strong>L2</strong>：每 8 次工具结果做一次阶段复核；</li><li><strong>L3</strong>：非交互会话连续 3 次答完但没有新成功证据 → 标记 <code>stalled</code>。</li></ul>
+<p>再加上 v0.35 的预算耗尽收尾：steps/tokens/cost/seconds 撞线先给一次不带工具的纯文本 wrapup，把已确认结论写下来（含 flag 可转 success；交互式跳过；<code>budget_wrapup</code> 可关）。</p>
+<p>基础工程也补了确定性：v0.30 统一 Python 解释器探活、默认工具只挂 <code>exec</code>（文件三件套等按题型选）、输出硬上限；v0.31 加固定别名 cwd 与 <code>--temperature</code>；v0.29 加 <code>--reasoning-effort {low,high,max}</code> 并记录 token 统计。</p>
+<h2>多 solver 并行下注</h2>
+<p>v0.36 加了 <code>--multi N</code>（默认关）：一次 rollout 开 N 个 solver，每个 solver 一张方向卡、独立 tag / 别名 / workspace，谁先出 flag 就软停其余。<code>run --multi N</code>、<code>bridge --multi N</code>、TUI 的 <code>/multi &lt;N|off&gt;</code> 都能开；结果汇总在 <code>runs/multi-&lt;tag&gt;.json</code>，cost 按 C/N 展示。</p>
+<p>顺带说明：multi 只做并行下注，不接 <code>self_tools</code> / <code>update_tools</code>，保持单 agent 交互路径简单。</p>
+<h2>TUI 升级链（agentui v0.9 → v0.14）</h2>
+<ul><li><strong>/resume</strong>：<code>/resume &lt;tag&gt;</code> 切回任意已有 run 续跑；无参弹出按 mtime 倒序的会话菜单（↑↓ / 数字 / Enter，q 取消）。</li><li><strong>/multi</strong>：TUI 里开多 solver；<strong>/settings</strong>：开关「Agent 自己改工具」<code>self_tools</code>，设置与工具集持久化到 <code>~/.cici_tui_settings.json</code>，不随 <code>git pull</code> 丢失。</li><li><strong>/update 与更新检测</strong>：启动后台检查新版本，分三态——落后提示 + 顶栏 <code>⬆</code> 标记、已最新静默、失败一行 <code>⚠</code> 原因；非交互 <code>git fetch</code>、无 upstream 用 <code>ls-remote</code> 比对；不是 git 仓库或没装 git 时退回抓 GitHub raw 的版本号对比。</li><li><strong>自加技能</strong>：打开 <code>self_tools</code> 后 agent 可调 <code>update_tools</code> / <code>save_skill</code>，把新技能写到 <code>~/.cici/skills/</code> 立即热载；加载顺序是内置 <code>ctf/skills/</code> 在前、用户目录在后，同名用户优先。</li><li><strong>体验</strong>：TUI 顶栏显示引擎名和版本、通用品牌 <code>Cici AgentUI</code>、cici 图标（欢迎页 + 顶栏 + 桌面 <code>.lnk</code> + <code>.ico</code>）、<code>/login</code> 平台菜单、<code>/step</code> 预算；<code>start-tui.ps1</code> 自动切进 Windows Terminal（失败降级，<code>-NoWt</code> 关）；bridge 每次会话默认新建独立工作区（<code>--in-place</code> 回旧行为）。</li></ul>
+<h2>数字</h2>
+<ul><li>ctf v0.41.0：475 unittest + 373 pytest</li><li>agentui v0.14.0：78 测试</li><li>core v1.7.1：277 测试</li><li>core-pi v2.0.0：277 测试</li></ul>
+<p>仓库与文档：<a href="https://github.com/chicheng2007/cici_agent">GitHub</a> · <a href="https://github.com/chicheng2007/cici_agent/blob/main/README.md">README</a> · <a href="https://github.com/chicheng2007/cici_agent/tree/main/docs">docs/</a>。</p>
+  </article>
+  <footer class="foot">
+    <span>© 2026 chicheng2007 · 更新于 2026-12-20</span>
+    <span><a href="../">← 首页</a> · <a href="https://github.com/chicheng2007">GitHub</a></span>
+  </footer>
+</div>
+</body>
+</html>
